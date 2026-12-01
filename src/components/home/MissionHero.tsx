@@ -59,9 +59,13 @@ export function MissionHero({ mission, attempts, semester }: MissionHeroProps) {
     barLabel: `정답률 ${accuracy}% (${Math.round(MOCK_MIN_ACCURACY * 100)}% 이상 열림)`,
     barColor: "bg-xp",
     note: semester.mockOpen ? "모의고사를 볼 수 있어요" : "진도와 정답률이 채워지면 열려요",
-    action: (
+    action: semester.mockOpen ? (
+      <Link href="/math/mock" className={buttonClassName({ size: "row" })}>
+        🎯 레벨업 모의고사
+      </Link>
+    ) : (
       <span className={`${buttonClassName({ variant: "secondary", size: "row" })} pointer-events-none opacity-50`} aria-disabled="true">
-        {semester.mockOpen ? "🎯 레벨업 모의고사 (준비 중)" : "🔒 레벨업 모의고사"}
+        🔒 레벨업 모의고사
       </span>
     ),
   };

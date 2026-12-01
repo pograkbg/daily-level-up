@@ -1,27 +1,27 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EarlyQuiz } from "@/components/early/EarlyQuiz";
-import { loadGrade2English } from "@/lib/data/grade2-english-repository";
 import { hasChildProfile } from "@/lib/data/child-repository";
+import { getWordProgress } from "@/lib/data/english-semester-repository";
 import { getHomeData } from "@/lib/data/home-repository";
-import { getGrade2EnglishProgress } from "@/lib/data/english-semester-repository";
+import { loadWordQuiz } from "@/lib/data/word-quiz-repository";
 import { semesterAt } from "@/lib/game/semester";
 
 export const dynamic = "force-dynamic";
 
-/** 2학년 영어 단어 퀴즈 (현재 학기의 단어 20개) */
-export default async function Grade2EnglishPage() {
+/** 영어 단어 퀴즈 (2~6학년, 현재 학기의 단어 20개) */
+export default async function EnglishWordPage() {
   if (!(await hasChildProfile())) {
     redirect("/setup");
   }
   const { profile } = await getHomeData();
-  if (profile.grade !== 2) {
+  if (profile.grade < 2) {
     redirect("/");
   }
 
   const semester = semesterAt().semester;
-  const items = await loadGrade2English(semester);
-  const progress = await getGrade2EnglishProgress();
+  const items = await loadWordQuiz(profile.grade, semester);
+  const progress = await getWordProgress(profile.grade);
   const percent = progress.target > 0 ? Math.min(100, Math.round((progress.correct / progress.target) * 100)) : 0;
 
   if (items.length === 0) {
@@ -49,7 +49,13 @@ export default async function Grade2EnglishPage() {
         </div>
         <p className="text-xs font-bold text-ink-soft">단어 {progress.words}개 × 5번 정답이 목표예요.</p>
       </div>
-      <EarlyQuiz title={`2학년 ${semester}학기 영어 단어`} subject="english" items={items} grade={2} exitHref="/" />
+      <EarlyQuiz
+        title={`${profile.grade}학년 ${semester}학기 영어 단어`}
+        subject="english"
+        items={items}
+        grade={profile.grade}
+        exitHref="/"
+      />
     </div>
   );
 }

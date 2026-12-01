@@ -16,9 +16,9 @@ const APPROVAL_COOKIE = "dlu_approved";
 const APPROVAL_TTL_SEC = 300;
 const encoder = new TextEncoder();
 
-/** 로그인 확인이 필요 없는 경로: 인증 콜백(재설정 메일 링크), 개인정보 처리방침 */
+/** 로그인 확인이 필요 없는 경로: 인증 콜백(재설정 메일 링크), 개인정보 처리방침, 사용 방법 */
 function isPublicPath(pathname: string): boolean {
-  return pathname.startsWith("/auth/") || pathname.startsWith("/privacy");
+  return pathname.startsWith("/auth/") || pathname.startsWith("/privacy") || pathname.startsWith("/tutorial");
 }
 
 async function hmacKey(): Promise<CryptoKey | null> {

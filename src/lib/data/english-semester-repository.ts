@@ -1,9 +1,10 @@
 /**
- * 영어 학기 진도 (서버 전용). 목표는 단어 수 × 5번 정답이고, 학기 시작 이후의 기록으로 셉니다.
+ * 영어 단어 학기 진도 (서버 전용). 2~6학년 공통. 목표는 단어 수 × 5번 정답이고, 학기 시작 이후의 기록으로 셉니다.
  * 모의고사 열림: 기준 진도(목표 × 지난 기간 비율) 이상 정답 + 정답률 90% 이상 (수학과 같은 규칙).
  */
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { listWordsFor, wordKind } from "@/lib/data/word-quiz-repository";
 import { MOCK_MIN_ACCURACY, semesterAt } from "@/lib/game/semester";
 
 export const ENGLISH_CORRECT_PER_WORD = 5;
@@ -19,12 +20,12 @@ export interface EnglishSemesterProgress {
   mockOpen: boolean;
 }
 
-export async function getGrade2EnglishProgress(now: Date = new Date()): Promise<EnglishSemesterProgress> {
+export async function getWordProgress(grade: number, now: Date = new Date()): Promise<EnglishSemesterProgress> {
   const info = semesterAt(now);
   const semester = info.semester;
 
   const empty: EnglishSemesterProgress = {
-    grade: 2,
+    grade,
     semester,
     words: 0,
     target: 0,
@@ -37,23 +38,17 @@ export async function getGrade2EnglishProgress(now: Date = new Date()): Promise<
   if (process.env.DATA_SOURCE !== "supabase") return empty;
 
   try {
+    const words = (await listWordsFor(grade, semester)).length;
     const supabase = await createSupabaseServerClient();
-
-    const { count: wordCount, error: wordError } = await supabase
-      .from("grade2_words")
-      .select("id", { count: "exact", head: true })
-      .eq("semester", semester);
-    if (wordError) throw wordError;
 
     const { data: rows, error: rowError } = await supabase
       .from("early_attempts")
       .select("correct")
-      .eq("kind", "grade2_word")
+      .eq("kind", wordKind(grade))
       .gte("answered_at", info.start.toISOString())
       .lt("answered_at", now.toISOString());
     if (rowError) throw rowError;
 
-    const words = wordCount ?? 0;
     const target = words * ENGLISH_CORRECT_PER_WORD;
     const solved = (rows ?? []).length;
     const correct = (rows ?? []).filter((r) => r.correct === true).length;

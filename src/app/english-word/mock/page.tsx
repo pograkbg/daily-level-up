@@ -2,24 +2,24 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EarlyQuiz } from "@/components/early/EarlyQuiz";
 import { hasChildProfile } from "@/lib/data/child-repository";
-import { getGrade2EnglishProgress } from "@/lib/data/english-semester-repository";
+import { getWordProgress } from "@/lib/data/english-semester-repository";
 import { getHomeData } from "@/lib/data/home-repository";
-import { loadGrade2English, MOCK_ENGLISH_QUESTIONS } from "@/lib/data/grade2-english-repository";
+import { loadWordQuiz, MOCK_ENGLISH_QUESTIONS } from "@/lib/data/word-quiz-repository";
 import { MOCK_PASS_SCORE, semesterAt } from "@/lib/game/semester";
 
 export const dynamic = "force-dynamic";
 
-/** 영어 모의고사: 이번 학기 단어에서 랜덤 50문제. 열린 경우에만 풉니다. */
+/** 영어 모의고사: 이번 학기 단어에서 랜덤 50문제 (2~6학년). 열린 경우에만 풉니다. */
 export default async function EnglishMockPage() {
   if (!(await hasChildProfile())) {
     redirect("/setup");
   }
   const { profile } = await getHomeData();
-  if (profile.grade !== 2) {
+  if (profile.grade < 2) {
     redirect("/");
   }
 
-  const progress = await getGrade2EnglishProgress();
+  const progress = await getWordProgress(profile.grade);
   const semester = semesterAt().semester;
 
   if (!progress.mockOpen) {
@@ -41,15 +41,17 @@ export default async function EnglishMockPage() {
     );
   }
 
-  const items = await loadGrade2English(semester, MOCK_ENGLISH_QUESTIONS);
+  const items = await loadWordQuiz(profile.grade, semester, MOCK_ENGLISH_QUESTIONS);
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8">
       <EarlyQuiz
-        title={`2학년 ${semester}학기 영어 모의고사`}
+        title={`${profile.grade}학년 ${semester}학기 영어 모의고사`}
         subject="english"
         items={items}
-        grade={2}
+        grade={profile.grade}
         exitHref="/"
+        mockSubject="english"
+        mockGrade={profile.grade}
         passScore={Math.ceil((items.length * MOCK_PASS_SCORE) / 100)}
       />
     </div>

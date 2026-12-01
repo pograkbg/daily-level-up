@@ -44,6 +44,9 @@ export default function LoginPage() {
           </div>
         )}
       </Card>
+      <Link href="/tutorial" className={buttonClassName({ variant: "secondary" })}>
+        📖 사용 방법 보기
+      </Link>
       <p className="text-center text-sm text-ink-soft">
         <Link href="/privacy" className="underline">
           개인정보 처리방침

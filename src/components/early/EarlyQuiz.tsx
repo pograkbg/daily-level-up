@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState, useTransition, useEffect } from "react";
 import { getPronunciationAction } from "@/app/english/actions";
 import { recordEarlyAction } from "@/app/early/actions";
+import { recordMockPassAction } from "@/app/mock/actions";
 import { PronounceButton } from "@/components/english/PronounceButton";
 import type { EarlyItem, EarlySubject } from "@/lib/data/early-repository";
 import { playCorrectChime, playWrongTone } from "@/lib/sound";
@@ -18,6 +19,9 @@ interface EarlyQuizProps {
   passScore?: number;
   /** 나가기(X·홈으로 가기) 목적지. 2학년 이상은 홈, 유아·1학년은 놀이 목록(/early) */
   exitHref?: string;
+  /** 모의고사 통과 기록: 통과하면 이 과목·학년으로 저장합니다. */
+  mockSubject?: EarlySubject;
+  mockGrade?: number;
 }
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -31,7 +35,7 @@ function clockMs(): number {
  * 유아·1학년 문제 풀이 화면. 한 문제에 보기 4개 중 하나를 고릅니다.
  * 정답 소리는 기존과 같고, 기록은 아이 정보로 저장됩니다.
  */
-export function EarlyQuiz({ title, subject, items, grade, passScore, exitHref = "/early" }: EarlyQuizProps) {
+export function EarlyQuiz({ title, subject, items, grade, passScore, exitHref = "/early", mockSubject, mockGrade }: EarlyQuizProps) {
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
   const [score, setScore] = useState(0);
@@ -80,6 +84,17 @@ export function EarlyQuiz({ title, subject, items, grade, passScore, exitHref = 
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
+  // 모의고사를 통과하면 한 번만 기록합니다 (끝 화면이 뜬 순간).
+  const isFinished = total > 0 && !current;
+  const passedMock = passScore !== undefined && score >= passScore;
+  const [saveError, setSaveError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isFinished || !passedMock || !mockSubject || mockGrade === undefined) return;
+    recordMockPassAction(mockSubject, mockGrade).then((result) => {
+      if (!result.ok) setSaveError("통과 기록을 저장하지 못했어요. 인터넷을 확인한 뒤 모의고사를 다시 풀어 주세요.");
+    });
+  }, [isFinished, passedMock, mockSubject, mockGrade]);
+
   if (total === 0) {
     return (
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-4 rounded-[2rem] bg-white p-8 text-center shadow-xl">
@@ -106,6 +121,11 @@ export function EarlyQuiz({ title, subject, items, grade, passScore, exitHref = 
             {score >= passScore
               ? "🎉 모의고사 통과! 다음 학기로 넘어갈 수 있어요."
               : `아쉬워요. ${passScore}개 이상 맞히면 통과예요.`}
+          </p>
+        )}
+        {saveError && (
+          <p role="alert" className="rounded-2xl bg-red-100 px-5 py-3 text-base font-bold text-red-600">
+            {saveError}
           </p>
         )}
         <div className="flex w-full flex-col gap-3 sm:flex-row">

@@ -14,6 +14,9 @@ import {
   startNextMissionAttempt,
   submitMissionAnswer,
 } from "@/lib/data/mission-repository";
+import { getHomeData } from "@/lib/data/home-repository";
+import { getMockPasses } from "@/lib/data/mock-pass-repository";
+import { isGradeCleared } from "@/lib/game/learning-levels";
 import { ANSWER_MAX_DIGITS } from "@/lib/game/mission-config";
 import type { ActionResult, MissionView, PracticeSettings } from "@/types/game";
 
@@ -78,5 +81,14 @@ export async function resolveLevelUpAction(op: string, accept: boolean): Promise
 }
 
 export async function approveNextGradeAction(): Promise<ActionResult<null>> {
+  // 서버에서도 다시 확인합니다: 레벨 15 완료 + 수학·영어 모의고사 모두 통과
+  const { profile } = await getHomeData();
+  if (!isGradeCleared(profile.progress)) {
+    return { ok: false, error: "아직 이 학년의 레벨을 모두 마치지 않았어요." };
+  }
+  const passes = await getMockPasses(profile.grade);
+  if (!(passes.math && passes.english)) {
+    return { ok: false, error: "수학·영어 모의고사를 모두 통과해야 다음 학년을 열 수 있어요." };
+  }
   return approveNextGrade();
 }
