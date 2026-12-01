@@ -130,6 +130,19 @@ export function EnglishQuiz({ level, items, startIndex = 0, startScore = 0 }: En
     setIndex((i) => i + 1);
   }
 
+  // 정답·해설을 본 뒤 Enter를 누르면 다음 문제로 넘어갑니다. 버튼에 초점이 있으면 버튼 자체 동작에 맡깁니다.
+  // (반드시 아래 조건문들보다 위에 둡니다: React 훅 규칙)
+  const canAdvance = feedback !== null || canSkip;
+  useEffect(() => {
+    if (!canAdvance) return;
+    function onKeyDown(event: KeyboardEvent) {
+      const onButton = event.target instanceof HTMLElement && ["BUTTON", "A"].includes(event.target.tagName);
+      if (event.key === "Enter" && !event.repeat && !onButton) next();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
   if (index >= total) {
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-6 rounded-[2rem] bg-white p-8 text-center shadow-xl">

@@ -98,9 +98,21 @@ export function MissionScreen({ initialView, bgmSrc }: MissionScreenProps) {
     });
   }
 
+  // 정답·해설을 본 뒤 다음 문제로 넘어갑니다 (버튼 클릭과 같은 동작).
+  function goNextAfterFeedback() {
+    questionStartedAt.current = Date.now();
+    setFeedback(null);
+  }
+
   // 실제 키보드(PC)로도 입력할 수 있게 합니다.
+  // 해설이 떠 있을 때 Enter는 다음 문제로 넘어갑니다. 버튼에 초점이 있으면 버튼 자체 동작에 맡깁니다.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if (showingFeedback && event.key === "Enter") {
+        const onButton = event.target instanceof HTMLElement && ["BUTTON", "A"].includes(event.target.tagName);
+        if (!event.repeat && !onButton) goNextAfterFeedback();
+        return;
+      }
       if (/^\d$/.test(event.key)) pressDigit(event.key);
       else if (event.key === "Backspace") pressDelete();
       else if (event.key === "Enter") submitAnswer();
@@ -165,10 +177,7 @@ export function MissionScreen({ initialView, bgmSrc }: MissionScreenProps) {
             <button
               type="button"
               className={buttonClassName({ className: "max-w-md" })}
-              onClick={() => {
-                questionStartedAt.current = Date.now();
-                setFeedback(null);
-              }}
+              onClick={goNextAfterFeedback}
             >
               {view.currentQuestion ? "다음 문제" : "결과 보기"}
             </button>

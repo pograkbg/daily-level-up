@@ -67,6 +67,19 @@ export function EarlyQuiz({ title, subject, items, grade, passScore, exitHref = 
 
   const ipaText = englishWord && ipaState?.word === englishWord ? ipaState.ipa : null;
 
+  // 답을 고른 뒤 Enter를 누르면 다음 문제로 넘어갑니다. 버튼에 초점이 있으면 버튼 자체 동작에 맡깁니다.
+  // (반드시 아래 조건문들보다 위에 둡니다: React 훅 규칙)
+  const answeredNow = chosen !== null;
+  useEffect(() => {
+    if (!answeredNow) return;
+    function onKeyDown(event: KeyboardEvent) {
+      const onButton = event.target instanceof HTMLElement && ["BUTTON", "A"].includes(event.target.tagName);
+      if (event.key === "Enter" && !event.repeat && !onButton) next();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
   if (total === 0) {
     return (
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-4 rounded-[2rem] bg-white p-8 text-center shadow-xl">
