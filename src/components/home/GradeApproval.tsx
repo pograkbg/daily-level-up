@@ -35,7 +35,7 @@ export function GradeApproval({ approved, gradeName }: GradeApprovalProps) {
       <p className="text-lg font-extrabold text-ink">🎉 {gradeName} 모든 레벨을 완료했어요!</p>
       {approved ? (
         <p className="font-bold text-primary-dark">
-          보호자 확인이 끝났어요. 이제 다음 학년 과정의 단원 연습과 단어 맞추기를 풀 수 있어요.
+          보호자 확인이 끝났어요. 이제 다음 학년 과정의 단원 연습을 풀 수 있어요.
         </p>
       ) : (
         <>
