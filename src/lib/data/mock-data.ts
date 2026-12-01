@@ -27,6 +27,8 @@ export const MOCK_PROFILE: PlayerProfile = {
   practice: { mode: "random", bands: { "+": null, "-": null, "×": null, "÷": null } },
   nextGradeApproved: false,
   approvedGrade: null,
+  insectCorrect: 0,
+  gradeCorrect: 0,
 };
 
 /** 어제까지 3일 연속 학습한 상태로 시작 (오늘 보상을 받으면 4일) */

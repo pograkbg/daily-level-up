@@ -1,13 +1,20 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { listFriendRanking } from "@/lib/data/friend-repository";
-import { insectById } from "@/lib/game/insects";
-import { GROWTH_STAGE_LABEL, getGrowthStage, getLevelInfo } from "@/lib/game/level";
-import { InsectGlyph } from "@/components/ui/InsectGlyph";
+import { listFriendRanking, type FriendRow } from "@/lib/data/friend-repository";
 
 export const dynamic = "force-dynamic";
 
-type SortKey = "level" | "time";
+/** 동점일 때 순서를 정하는 기준 (스위치) */
+type TieKey = "accuracy" | "time" | "answered" | "collection";
+
+const TIE_LABEL: Record<TieKey, string> = {
+  accuracy: "정답률",
+  time: "공부 시간",
+  answered: "푼 문제 수",
+  collection: "캐릭터 보유 수",
+};
+
+const TIE_ORDER: TieKey[] = ["accuracy", "time", "answered", "collection"];
 
 function formatStudy(ms: number): string {
   const minutes = Math.floor(ms / 60000);
@@ -15,14 +22,31 @@ function formatStudy(ms: number): string {
   return `${Math.floor(minutes / 60)}시간 ${minutes % 60}분`;
 }
 
-/** 친구 랭킹: 정렬 기준만 고르면 목록이 다시 정렬됩니다. */
+/** 기본: 이번 학년 맞힌 문제 수. 동점은 스위치에서 고른 기준으로 가립니다. */
+function compareRows(tie: TieKey) {
+  return (a: FriendRow, b: FriendRow): number => {
+    if (a.gradeCorrect !== b.gradeCorrect) return b.gradeCorrect - a.gradeCorrect;
+    switch (tie) {
+      case "accuracy":
+        return b.gradeAccuracy - a.gradeAccuracy || a.totalStudyMs - b.totalStudyMs;
+      case "time":
+        return a.totalStudyMs - b.totalStudyMs;
+      case "answered":
+        return b.gradeAnswered - a.gradeAnswered || a.totalStudyMs - b.totalStudyMs;
+      case "collection":
+        return b.collectionCount - a.collectionCount || a.totalStudyMs - b.totalStudyMs;
+    }
+  };
+}
+
+/** 친구 랭킹: 맞힌 문제 수가 기본이고, 동점 기준을 스위치로 고릅니다. */
 export default async function FriendsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sort?: string }>;
+  searchParams: Promise<{ tie?: string }>;
 }) {
   const params = await searchParams;
-  const sort: SortKey = params.sort === "time" ? "time" : "level";
+  const tie: TieKey = TIE_ORDER.includes(params.tie as TieKey) ? (params.tie as TieKey) : "accuracy";
   const result = await listFriendRanking();
 
   if (!result.ok) {
@@ -36,15 +60,17 @@ export default async function FriendsPage({
     redirect("/");
   }
 
-  const rows = [...result.data].sort((a, b) =>
-    sort === "time" ? b.totalStudyMs - a.totalStudyMs : b.charXp - a.charXp,
-  );
+  const rows = [...result.data].sort(compareRows(tie));
 
   return (
     <Shell>
-      <div className="flex flex-wrap gap-2">
-        <SortLink href="/friends?sort=level" active={sort === "level"} label="레벨순" />
-        <SortLink href="/friends?sort=time" active={sort === "time"} label="공부 시간순" />
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-bold text-ink-soft">같은 학년 친구끼리 맞힌 문제 수로 비교해요. 동점이면 아래 기준으로 가려요.</p>
+        <div className="flex flex-wrap gap-2">
+          {TIE_ORDER.map((key) => (
+            <SwitchLink key={key} href={`/friends?tie=${key}`} active={tie === key} label={TIE_LABEL[key]} />
+          ))}
+        </div>
       </div>
 
       {rows.length === 0 ? (
@@ -61,17 +87,13 @@ export default async function FriendsPage({
                 <span className="truncate text-base font-extrabold text-ink">{r.nickname}</span>
                 <span className="truncate text-xs font-bold text-ink-soft">{r.accountMask}</span>
               </span>
-              <span className="flex w-28 items-center justify-center gap-2">
-                <InsectGlyph icon={insectById(r.characterId)?.icon ?? "🐛"} className="h-9 w-9 text-2xl" />
-                <span className="truncate text-sm font-bold text-ink">
-                  {insectById(r.characterId)?.name ?? r.characterId}
-                </span>
+              <span className="flex w-28 flex-col items-center text-center">
+                <span className="text-sm font-extrabold text-primary-dark">{r.gradeCorrect}문제</span>
+                <span className="text-xs font-bold text-ink-soft">정답률 {r.gradeAccuracy}%</span>
               </span>
-              <span className="w-20 text-center text-sm font-bold text-ink">
-                {GROWTH_STAGE_LABEL[getGrowthStage(getLevelInfo(r.charXp).level)]}
-              </span>
-              <span className="w-14 text-center text-sm font-extrabold text-primary-dark">
-                Lv.{getLevelInfo(r.charXp).level}
+              <span className="hidden w-24 flex-col text-right text-xs font-bold text-ink-soft sm:flex">
+                <span>푼 문제 {r.gradeAnswered}</span>
+                <span>곤충 {r.collectionCount}마리</span>
               </span>
               <span className="w-24 text-right text-sm font-bold text-ink-soft">{formatStudy(r.totalStudyMs)}</span>
             </li>
@@ -82,7 +104,7 @@ export default async function FriendsPage({
   );
 }
 
-function SortLink({ href, active, label }: { href: string; active: boolean; label: string }) {
+function SwitchLink({ href, active, label }: { href: string; active: boolean; label: string }) {
   return (
     <Link
       href={href}

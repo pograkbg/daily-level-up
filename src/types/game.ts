@@ -66,6 +66,8 @@ export interface PlayerProfile {
   practice: PracticeSettings; // 풀이 방식
   nextGradeApproved: boolean; // 보호자가 다음 학년을 승인했는지
   approvedGrade: number | null; // 다음 학년 과정을 연 학년 (승인 당시 학년). 학년 자체는 바뀌지 않습니다.
+  insectCorrect: number; // 지금 키우는 곤충이 맞힌 문제 수 (새 곤충을 고르면 0)
+  gradeCorrect: number; // 이번 학년에 맞힌 문제 수 (학년이 바뀌면 0)
 }
 
 /** 오늘 미션 회차 현황 */

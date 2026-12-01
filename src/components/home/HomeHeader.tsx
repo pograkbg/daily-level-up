@@ -2,7 +2,7 @@ import Link from "next/link";
 import { signOutAction } from "@/app/login/actions";
 import { DragonMascot } from "@/components/ui/DragonMascot";
 import { ResourceChip } from "@/components/ui/ResourceChip";
-import { getLevelInfo } from "@/lib/game/level";
+import { INSECT_STAGE_LABEL, insectStageOf } from "@/lib/game/insect";
 import type { PlayerProfile } from "@/types/game";
 
 interface HomeHeaderProps {
@@ -29,7 +29,6 @@ const PILL =
  * 관리자 메뉴는 관리자 계정에만 보입니다.
  */
 export function HomeHeader({ profile, isAdmin = false, loginEmail = null }: HomeHeaderProps) {
-  const levelInfo = getLevelInfo(profile.characterXp);
   const isSupabase = process.env.DATA_SOURCE === "supabase";
 
   return (
@@ -48,24 +47,17 @@ export function HomeHeader({ profile, isAdmin = false, loginEmail = null }: Home
       <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3 md:w-[46rem]">
         <ResourceChip
           className="h-14 w-full justify-center [@media(max-height:860px)]:h-11"
-          icon="🏆"
-          label="캐릭터 레벨"
-          value={`Lv. ${levelInfo.level}`}
-          title="지금 키우는 친구의 레벨이에요. 성충(레벨 9)이 되면 새 친구를 고를 수 있어요."
+          icon="🐛"
+          label="곤충 단계"
+          value={INSECT_STAGE_LABEL[insectStageOf(profile.insectCorrect)]}
+          title="지금 키우는 곤충이 자라는 단계예요. 맞힌 문제가 쌓일수록 자라고, 성충이 되면 모의고사로 클리어해요."
         />
         <ResourceChip
           className="h-14 w-full justify-center [@media(max-height:860px)]:h-11"
           icon="⭐"
-          label="누적 경험치"
-          value={profile.totalXp.toLocaleString("ko-KR")}
-          title="지금까지 모은 경험치 전체예요. 줄어들지 않아요."
-        />
-        <ResourceChip
-          className="h-14 w-full justify-center [@media(max-height:860px)]:h-11"
-          icon="🪙"
-          label="보유 코인"
-          value={profile.coins.toLocaleString("ko-KR")}
-          title="통장에 모인 코인 잔액이에요. 미션을 끝내면 쌓여요."
+          label="학년 누적"
+          value={profile.gradeCorrect.toLocaleString("ko-KR")}
+          title="이번 학년에 맞힌 문제 수예요. 학년이 바뀌면 0부터 다시 세요. 친구 랭킹은 이 값으로 비교해요."
         />
         <ResourceChip
           className="h-14 w-full justify-center [@media(max-height:860px)]:h-11"

@@ -60,7 +60,7 @@ export async function getSupabaseHomeData(): Promise<HomeData> {
   const { data: childDetail, error: childError } = await supabase
     .from("children")
     .select(
-      "id, nickname, grade, grade_year, character_id, total_xp, char_xp, pending_new_character, coins, streak_days, study_progress, practice_mode, practice_bands, next_grade_approved, approved_grade",
+      "id, nickname, grade, grade_year, character_id, total_xp, char_xp, pending_new_character, coins, streak_days, study_progress, practice_mode, practice_bands, next_grade_approved, approved_grade, insect_correct, grade_correct, grade_correct_grade",
     )
     .eq("id", child.id)
     .single();
@@ -107,6 +107,12 @@ export async function getSupabaseHomeData(): Promise<HomeData> {
     },
     nextGradeApproved: childDetail.next_grade_approved,
     approvedGrade: childDetail.approved_grade ?? null,
+    insectCorrect: childDetail.insect_correct ?? 0,
+    // 학년 누적은 같은 학년에서 쌓인 값만 보여 줍니다 (학년이 바뀌면 0)
+    gradeCorrect:
+      childDetail.grade_correct_grade === currentGrade(childDetail.grade, childDetail.grade_year)
+        ? (childDetail.grade_correct ?? 0)
+        : 0,
   };
 
   const level = getLevelInfo(profile.characterXp).level;

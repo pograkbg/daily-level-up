@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { getLevelInfo } from "@/lib/game/level";
 import { insectById } from "@/lib/game/insects";
-import { ADULT_LEVEL } from "@/lib/game/characters";
+import { INSECT_STAGE_LABEL, INSECT_STAGE_SIZE, insectRemaining, insectStageOf } from "@/lib/game/insect";
 import type { InsectCharacter, PlayerProfile } from "@/types/game";
 
 interface CharacterCardProps {
@@ -11,11 +10,13 @@ interface CharacterCardProps {
   character: InsectCharacter;
 }
 
-/** 지금 키우는 친구: 캐릭터 레벨, 성장 단계, 경험치 진행, 생김새 특징 */
+/** 지금 키우는 곤충: 이름, 단계(알→애벌레→번데기→성충), 다음 단계까지 남은 문제 */
 export function CharacterCard({ profile, character }: CharacterCardProps) {
-  const levelInfo = getLevelInfo(profile.characterXp);
   const info = insectById(character.id);
-  const remaining = levelInfo.xpForNextLevel - levelInfo.xpIntoLevel;
+  const stage = insectStageOf(profile.insectCorrect);
+  const remaining = insectRemaining(profile.insectCorrect);
+  const percent =
+    stage === "adult" ? 100 : Math.round(((profile.insectCorrect % INSECT_STAGE_SIZE) / INSECT_STAGE_SIZE) * 100);
 
   return (
     <Card className="flex flex-col gap-4">
@@ -27,11 +28,9 @@ export function CharacterCard({ profile, character }: CharacterCardProps) {
           {character.emoji}
         </div>
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-sm font-bold text-ink-soft">{profile.nickname}의 친구</span>
+          <span className="text-sm font-bold text-ink-soft">{profile.nickname}의 곤충</span>
           <h2 className="text-2xl font-extrabold text-ink">{character.name}</h2>
-          <span className="rounded-full bg-lavender px-3 py-0.5 text-xs font-bold text-ink">
-            {character.stageLabel}
-          </span>
+          <span className="rounded-full bg-lavender px-3 py-0.5 text-xs font-bold text-ink">{INSECT_STAGE_LABEL[stage]}</span>
         </div>
       </div>
 
@@ -47,12 +46,12 @@ export function CharacterCard({ profile, character }: CharacterCardProps) {
 
       <div className="flex flex-col gap-2">
         <div className="flex items-end justify-between">
-          <span className="text-lg font-extrabold text-ink">캐릭터 레벨 {levelInfo.level}</span>
+          <span className="text-lg font-extrabold text-ink">{INSECT_STAGE_LABEL[stage]}</span>
           <span className="text-xs font-bold text-ink-soft">
-            {levelInfo.level >= ADULT_LEVEL ? "성충 완료" : `다음 레벨까지 ${remaining} 경험치`}
+            {stage === "adult" ? "성충이 됐어요. 모의고사를 통과하면 클리어!" : `다음 단계까지 ${remaining}문제`}
           </span>
         </div>
-        <ProgressBar value={levelInfo.progressPercent} label={`캐릭터 경험치 진행률 ${levelInfo.progressPercent}%`} colorClass="bg-xp" heightClass="h-2.5" />
+        <ProgressBar value={percent} label={`곤충 성장 진행률 ${percent}%`} colorClass="bg-xp" heightClass="h-2.5" />
       </div>
 
       <Link href="/forest" className="text-center text-sm font-bold text-primary-dark underline">

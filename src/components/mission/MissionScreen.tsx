@@ -236,7 +236,7 @@ export function MissionScreen({ initialView, bgmSrc }: MissionScreenProps) {
 
             {view.mission.status === "rewarded" && view.reward && !view.reward.alreadyClaimed && (
               <p className="text-lg font-extrabold text-xp">
-                +{view.reward.xp} XP, +{view.reward.coins} 코인을 받았어요!
+                +{view.reward.xp} XP를 받았어요!
               </p>
             )}
             {view.mission.status === "rewarded" && (!view.reward || view.reward.alreadyClaimed) && (
