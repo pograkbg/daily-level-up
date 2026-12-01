@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getPronunciationAction } from "@/app/english/actions";
 import { recordEarlyAction } from "@/app/early/actions";
 import { PronounceButton } from "@/components/english/PronounceButton";
 import { buttonClassName } from "@/components/ui/Button";
@@ -20,6 +21,8 @@ interface SpeakQuizProps {
   title: string;
   items: SpeakItem[];
   exitHref: string;
+  /** true면 스펠링과 발음기호를 함께 보여 줍니다 (발음 연습). false면 뜻만 보고 말합니다 (말하기). */
+  showSpelling: boolean;
 }
 
 const MAX_TRIES = 3;
@@ -52,7 +55,7 @@ function getRecognitionCtor(): (new () => RecognitionLike) | null {
  * 말하기 연습: 뜻을 보고 영어 단어를 소리 내어 말합니다.
  * 브라우저 음성 인식으로 글자를 얻어 정답과 비교합니다 (별도 API 키 없음).
  */
-export function SpeakQuiz({ title, items, exitHref }: SpeakQuizProps) {
+export function SpeakQuiz({ title, items, exitHref, showSpelling }: SpeakQuizProps) {
   const [index, setIndex] = useState(0);
   const [tries, setTries] = useState(0);
   const [status, setStatus] = useState<"idle" | "listening" | "correct" | "failed">("idle");
@@ -64,6 +67,22 @@ export function SpeakQuiz({ title, items, exitHref }: SpeakQuizProps) {
 
   const total = items.length;
   const current = items[index];
+
+  // 발음기호는 사전 API에서 가져옵니다 (없으면 그냥 생략)
+  const [ipaState, setIpaState] = useState<{ word: string; ipa: string } | null>(null);
+  useEffect(() => {
+    if (!current || !showSpelling) return;
+    let cancelled = false;
+    getPronunciationAction(current.word).then((result) => {
+      if (!cancelled && result.ok && result.data.ipa) {
+        setIpaState({ word: current.word, ipa: result.data.ipa });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [current, showSpelling]);
+  const ipaText = current && showSpelling && ipaState?.word === current.word ? ipaState.ipa : null;
 
   function record(correct: boolean, input: string) {
     const elapsedMs = Date.now() - firstTryAt.current;
@@ -173,8 +192,16 @@ export function SpeakQuiz({ title, items, exitHref }: SpeakQuizProps) {
       </div>
 
       <section className="flex flex-col items-center gap-6 rounded-[2rem] border-4 border-white bg-white p-6 text-center shadow-xl sm:p-10">
-        <p className="text-lg font-extrabold text-primary-dark">이 뜻의 영어 단어를 말해 보세요</p>
+        <p className="text-lg font-extrabold text-primary-dark">
+          {showSpelling ? "이 단어를 소리 내어 읽어 보세요" : "이 뜻의 영어 단어를 말해 보세요"}
+        </p>
         <p className="break-words text-4xl font-extrabold text-ink sm:text-5xl">{current.meaning}</p>
+        {showSpelling && (
+          <div className="flex flex-col items-center gap-1">
+            <p className="break-words text-3xl font-extrabold tracking-wide text-primary-dark sm:text-4xl">{current.word}</p>
+            {ipaText && <p className="text-lg font-bold text-ink-soft">/{ipaText.replace(/^\/|\/$/g, "")}/</p>}
+          </div>
+        )}
         <PronounceButton word={current.word} />
 
         {!done && (

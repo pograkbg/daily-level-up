@@ -21,7 +21,8 @@ export default async function EnglishPracticePage() {
 
   const modes = [
     { href: "/english-practice/word", emoji: "📖", title: "단어 퀴즈", detail: "뜻을 골라 맞혀요" },
-    { href: "/english-practice/speak", emoji: "🎤", title: "말하기", detail: "단어를 소리 내어 말해요" },
+    { href: "/english-practice/speak", emoji: "🎤", title: "말하기", detail: "뜻을 보고 단어를 말해요" },
+    { href: "/english-practice/speak?mode=read", emoji: "🔊", title: "발음 연습", detail: "스펠링과 발음기호를 보고 읽어요" },
   ];
 
   return (
