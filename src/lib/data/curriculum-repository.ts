@@ -13,6 +13,8 @@ export interface CurriculumUnit {
   unit: string;
   field: string;
   kind: CurriculumKind;
+  /** 이 단원의 문제 난이도 (1~5). 단원마다 다릅니다. */
+  difficulty: number;
 }
 
 /** 아이 학년의 단원 목록 (1학기, 2학기 순서) */
@@ -20,7 +22,7 @@ export async function listUnits(grade: number): Promise<CurriculumUnit[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("curriculum_units")
-    .select("id, grade, semester, ord, unit, field, kind")
+    .select("id, grade, semester, ord, unit, field, kind, difficulty")
     .eq("grade", grade)
     .order("semester", { ascending: true })
     .order("ord", { ascending: true });
@@ -32,7 +34,7 @@ export async function getUnit(id: number): Promise<CurriculumUnit | null> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("curriculum_units")
-    .select("id, grade, semester, ord, unit, field, kind")
+    .select("id, grade, semester, ord, unit, field, kind, difficulty")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;

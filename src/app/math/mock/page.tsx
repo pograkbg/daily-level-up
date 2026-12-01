@@ -14,8 +14,6 @@ export const dynamic = "force-dynamic";
 
 /** 수학 모의고사: 이번 학기 단원에서 랜덤 50문제. 열린 경우에만 풉니다. */
 const MOCK_MATH_QUESTIONS = 50;
-/** 모의고사 문제의 난이도 (연습과 같이 3으로 둡니다) */
-const MOCK_DIFFICULTY = 3;
 
 export default async function MathMockPage() {
   if (!(await hasChildProfile())) {
@@ -53,7 +51,7 @@ export default async function MathMockPage() {
   const withParams = (
     await Promise.all(
       units.map(async (unit: CurriculumUnit) => {
-        const params = await getDifficultyParams(unit.kind, MOCK_DIFFICULTY);
+        const params = await getDifficultyParams(unit.kind, unit.difficulty);
         return params ? { unit, params } : null;
       }),
     )

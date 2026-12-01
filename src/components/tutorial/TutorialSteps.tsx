@@ -90,11 +90,11 @@ const STEPS: Step[] = [
   },
   {
     title: "5. 영어 미션",
-    body: "영어 퀴즈는 한 번에 20문제예요. 단어 맞추기는 뜻을 고르는 연습이고, 모의고사는 50문제 중 45문제 이상 맞히면 통과해요.",
+    body: "영어 퀴즈는 한 번에 20문제예요. 단원 연습에서는 단어 퀴즈와 말하기로 10문제씩 연습해요. 모의고사는 50문제 중 45문제 이상 맞히면 통과해요.",
     visual: (
       <Mini>
         <MiniRow no={1} label="영어 퀴즈" />
-        <MiniRow no={2} label="단어 맞추기" />
+        <MiniRow no={2} label="단원 연습" />
         <MiniRow no={3} label="레벨업 모의고사" locked />
       </Mini>
     ),

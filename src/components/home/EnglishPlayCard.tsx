@@ -45,15 +45,15 @@ export function EnglishPlayCard({ summary, dailyUsed, dailyMax, englishProgress,
 
   const row2: RowProps = {
     no: 2,
-    title: "단어 맞추기",
-    meta: `${englishProgress.correct} / ${englishProgress.target}`,
+    title: "단원 연습",
+    meta: "한 번에 10문제",
     percent: wordPercent,
     barLabel: `영어 정답 진도 ${wordPercent}%`,
     barColor: "bg-primary",
     note: `단어 ${englishProgress.words}개 × 5번 정답이 목표예요`,
     action: (
-      <Link href="/english-word" className={buttonClassName({ variant: "secondary", size: "row" })}>
-        🔤 영어 단어 맞추기
+      <Link href="/english-practice" className={buttonClassName({ variant: "secondary", size: "row" })}>
+        📘 단원 연습
       </Link>
     ),
   };

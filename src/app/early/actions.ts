@@ -19,7 +19,8 @@ const KINDS = [
   "count_number", "alphabet_pick", "english_number", "color_animal", "add", "sub", "next",
   "mul", "div", "frac_add", "frac_sub", "frac_mul", "frac_div", "dec_add", "dec_sub", "dec_mul", "dec_div",
   "mixed", "pattern", "average", "round", "ratio", "proportion",
-  "grade2_word", "word_3", "word_4", "word_5", "word_6",
+  "frac_addsub", "dec_addsub", "dec_compare",
+  "grade2_word", "word_3", "word_4", "word_5", "word_6", "speak_word",
 ];
 
 export async function recordEarlyAction(data: EarlyAnswerInput): Promise<ActionResult<null>> {

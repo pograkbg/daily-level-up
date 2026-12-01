@@ -24,7 +24,7 @@ export function MissionHero({ mission, attempts, semester }: MissionHeroProps) {
   const row1: RowProps = {
     no: 1,
     title: "수학 퀴즈",
-    meta: `${mission.solvedCount} / ${mission.totalQuestions}`,
+    meta: `한 번에 ${mission.totalQuestions}문제`,
     percent: missionPercent,
     barLabel: `미션 진행률 ${missionPercent}%`,
     barColor: "bg-honey",
@@ -39,14 +39,14 @@ export function MissionHero({ mission, attempts, semester }: MissionHeroProps) {
   const row2: RowProps = {
     no: 2,
     title: "단원 연습",
-    meta: `${semester.solved} / ${semester.target}`,
+    meta: "한 번에 10문제",
     percent: semesterPercent,
     barLabel: `학기 진도 ${semesterPercent}%`,
     barColor: "bg-primary",
     note: `지금까지 필요한 진도 ${semester.required}문제`,
     action: (
       <Link href="/practice" className={buttonClassName({ variant: "secondary", size: "row" })}>
-        📘 오늘의 단원 연습
+        📘 단원 연습
       </Link>
     ),
   };

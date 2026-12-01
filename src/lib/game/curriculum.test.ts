@@ -35,7 +35,20 @@ const PARAMS: Record<CurriculumKind, CurriculumParams> = {
   round: { a: [100, 999], unit: [10, 10] },
   ratio: { a: [1, 19], b: [2, 19] },
   proportion: { a: [2, 9], k: [2, 6], c: [2, 12] },
+  frac_addsub: { den: [2, 12], same: false },
+  dec_addsub: { dec: 2, a: [1, 99] },
+  dec_compare: { dec: 2, a: [1, 99] },
 };
+
+describe("합친 단원과 소수 비교", () => {
+  it("소수 크기 비교: 정답은 두 수 중 큰 수", () => {
+    for (let i = 0; i < 40; i += 1) {
+      const p = generateCurriculumProblem("dec_compare", { dec: 1, a: [1, 99] }, seeded(i + 1000));
+      const [left, right] = p.prompt.replace(" 중 더 큰 수는?", "").split(" 와 ").map(Number);
+      expect(Number(p.answer)).toBe(Math.max(left, right));
+    }
+  });
+});
 
 describe("새 문제 종류", () => {
   it("규칙 찾기: 다음 수가 정답", () => {

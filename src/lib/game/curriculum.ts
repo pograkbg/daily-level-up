@@ -11,7 +11,13 @@ export type CurriculumKind =
   | "add" | "sub" | "mul" | "div"
   | "frac_add" | "frac_sub" | "frac_mul" | "frac_div"
   | "dec_add" | "dec_sub" | "dec_mul" | "dec_div"
-  | "mixed" | "pattern" | "average" | "round" | "ratio" | "proportion";
+  | "mixed" | "pattern" | "average" | "round" | "ratio" | "proportion"
+  /** 분수 덧셈과 뺄셈이 섞인 단원 (둘 중 무작위) */
+  | "frac_addsub"
+  /** 소수 덧셈과 뺄셈이 섞인 단원 (둘 중 무작위) */
+  | "dec_addsub"
+  /** 소수 크기 비교: 두 소수 중 더 큰 수 고르기 */
+  | "dec_compare";
 
 export type Range = [number, number];
 
@@ -131,6 +137,10 @@ function distractors(answerValue: number, makeNear: (k: number) => number[], for
 
 export function generateCurriculumProblem(kind: CurriculumKind, params: CurriculumParams, rand: Rand = Math.random): CurriculumProblem {
   const choicesRand = rand;
+
+  // 덧셈·뺄셈이 섞인 단원: 덧셈 또는 뺄셈을 무작위로 골라 만듭니다.
+  if (kind === "frac_addsub") return generateCurriculumProblem(rand() < 0.5 ? "frac_add" : "frac_sub", params, rand);
+  if (kind === "dec_addsub") return generateCurriculumProblem(rand() < 0.5 ? "dec_add" : "dec_sub", params, rand);
 
   if (kind === "add" || kind === "sub") {
     const aRange = params.a ?? [10, 49];
@@ -356,6 +366,20 @@ export function generateCurriculumProblem(kind: CurriculumKind, params: Curricul
       prompt: `${decText(a, dec)} ${op} ${decText(b, dec)} = ?`,
       answer: decText(result, dec),
       choices: shuffle(distractors(result, (k) => [result + k, result - k], (v) => decText(v, dec)), choicesRand),
+    };
+  }
+
+  // 소수 크기 비교: 두 소수 중 더 큰 수를 고릅니다.
+  if (kind === "dec_compare") {
+    const range = params.a ?? [1, 99];
+    const a = randInt(range[0], range[1], rand);
+    const b = randInt(range[0], range[1], rand);
+    if (a === b) return generateCurriculumProblem(kind, params, rand);
+    const big = Math.max(a, b);
+    return {
+      prompt: `${decText(a, dec)} 와 ${decText(b, dec)} 중 더 큰 수는?`,
+      answer: decText(big, dec),
+      choices: shuffle(distractors(big, (k) => [big + k, big - k], (v) => decText(v, dec)), choicesRand),
     };
   }
 
