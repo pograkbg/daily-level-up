@@ -11,10 +11,12 @@ interface EnglishPlayCardProps {
   dailyMax: number;
   grade: number;
   englishProgress: EnglishSemesterProgress;
+  /** 모의고사 열림 (지금 학년 기준) */
+  mockOpen: boolean;
 }
 
 /** 영어 박스 (2학년 이상): 1 영어 퀴즈 · 2 단어 맞추기 · 3 모의고사 */
-export function EnglishPlayCard({ summary, dailyUsed, dailyMax, englishProgress }: EnglishPlayCardProps) {
+export function EnglishPlayCard({ summary, dailyUsed, dailyMax, englishProgress, mockOpen }: EnglishPlayCardProps) {
   const open = summary.filter((s) => s.unlocked);
   const current = open[open.length - 1] ?? summary[0];
   const quizDone = dailyUsed >= dailyMax;
@@ -59,12 +61,12 @@ export function EnglishPlayCard({ summary, dailyUsed, dailyMax, englishProgress 
   const row3: RowProps = {
     no: 3,
     title: "레벨업 모의고사",
-    meta: englishProgress.mockOpen ? "열림" : "잠김",
+    meta: mockOpen ? "열림" : "잠김",
     percent: accuracy,
     barLabel: `정답률 ${accuracy}% (${Math.round(MOCK_MIN_ACCURACY * 100)}% 이상 열림)`,
     barColor: "bg-xp",
-    note: englishProgress.mockOpen ? "모의고사를 볼 수 있어요" : "진도와 정답률이 채워지면 열려요",
-    action: englishProgress.mockOpen ? (
+    note: mockOpen ? "모의고사를 볼 수 있어요" : "진도와 정답률이 채워지면 열려요",
+    action: mockOpen ? (
       <Link href="/english-word/mock" className={buttonClassName({ size: "row" })}>
         🎯 레벨업 모의고사
       </Link>

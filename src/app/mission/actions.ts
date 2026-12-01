@@ -16,6 +16,7 @@ import {
 } from "@/lib/data/mission-repository";
 import { getHomeData } from "@/lib/data/home-repository";
 import { getMockPasses } from "@/lib/data/mock-pass-repository";
+import { allSemesterMocksPassed } from "@/lib/game/mock-passes";
 import { isGradeCleared } from "@/lib/game/learning-levels";
 import { ANSWER_MAX_DIGITS } from "@/lib/game/mission-config";
 import type { ActionResult, MissionView, PracticeSettings } from "@/types/game";
@@ -87,8 +88,8 @@ export async function approveNextGradeAction(): Promise<ActionResult<null>> {
     return { ok: false, error: "아직 이 학년의 레벨을 모두 마치지 않았어요." };
   }
   const passes = await getMockPasses(profile.grade);
-  if (!(passes.math && passes.english)) {
-    return { ok: false, error: "수학·영어 모의고사를 모두 통과해야 다음 학년을 열 수 있어요." };
+  if (!allSemesterMocksPassed(passes)) {
+    return { ok: false, error: "수학·영어 모의고사를 1학기·2학기 모두 통과해야 다음 학년 과정을 열 수 있어요." };
   }
   return approveNextGrade();
 }

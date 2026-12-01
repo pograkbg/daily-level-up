@@ -348,6 +348,7 @@ export function mockApproveNextGrade(): ActionResult<null> {
     return { ok: false, error: "네 가지 연산을 모두 레벨 15까지 채운 뒤에 승인할 수 있어요." };
   }
   state.profile.nextGradeApproved = true;
+  state.profile.approvedGrade = state.profile.grade;
   return { ok: true, data: null };
 }
 

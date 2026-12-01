@@ -6,6 +6,7 @@ import { getDifficultyParams, getUnit, listUnits } from "@/lib/data/curriculum-r
 import { getHomeData } from "@/lib/data/home-repository";
 import type { EarlyItem } from "@/lib/data/early-repository";
 import { buildCurriculumSet } from "@/lib/game/curriculum";
+import { courseGrade } from "@/lib/game/grade";
 
 export const dynamic = "force-dynamic";
 
@@ -22,9 +23,11 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
   if (profile.grade < 1) {
     redirect("/early");
   }
+  // 다음 학년 과정을 열었으면 그 학년의 단원을 보여 줍니다.
+  const course = courseGrade(profile.grade, profile.approvedGrade);
 
   const { unit: unitParam } = await searchParams;
-  const units = await listUnits(profile.grade);
+  const units = await listUnits(course);
 
   if (!unitParam) {
     return (
@@ -34,7 +37,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
             ← 홈으로
           </Link>
         </nav>
-        <h1 className="text-2xl font-extrabold text-ink">{profile.grade}학년 단원 연습</h1>
+        <h1 className="text-2xl font-extrabold text-ink">{course}학년 단원 연습</h1>
         <p className="font-bold text-ink-soft">단원을 고르면 문제 10개를 풀어요.</p>
         <ul className="flex flex-col gap-3">
           {units.map((u) => (
@@ -57,7 +60,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
   }
 
   const unit = await getUnit(Number(unitParam));
-  if (!unit || unit.grade !== profile.grade) {
+  if (!unit || unit.grade !== course) {
     redirect("/practice");
   }
 

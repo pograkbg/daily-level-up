@@ -14,7 +14,7 @@ import { NewFriendPicker } from "@/components/forest/NewFriendPicker";
 import { isGradeCleared, OPERATOR_NAMES } from "@/lib/game/learning-levels";
 import { LevelUpPrompt } from "@/components/home/LevelUpPrompt";
 import type { HomeData } from "@/types/game";
-import type { MockPasses } from "@/lib/data/mock-pass-repository";
+import { allSemesterMocksPassed, type MockPasses } from "@/lib/game/mock-passes";
 import type { EnglishLevelSummary, EnglishStats } from "@/types/english";
 
 /** 홈의 한 묶음: 작은 제목과 내용 */
@@ -72,6 +72,7 @@ function EarlyPlayCard({
 interface HomeScreenProps {
   data: HomeData;
   mockPasses: MockPasses;
+  englishMockOpen: boolean;
   semester: SemesterProgress;
   englishProgress: EnglishSemesterProgress;
   isAdmin: boolean;
@@ -86,10 +87,10 @@ interface HomeScreenProps {
  * 2) 가운데: 오늘의 미션 — 수학 박스 하나, 영어 박스 하나 (각 박스 안에 진도와 연습 버튼)
  * 3) 아래: 학습 기록 (2학년 이상)
  */
-export function HomeScreen({ data, english, isAdmin, loginEmail, wrong, semester, englishProgress, mockPasses }: HomeScreenProps) {
+export function HomeScreen({ data, english, isAdmin, loginEmail, wrong, semester, englishProgress, englishMockOpen, mockPasses }: HomeScreenProps) {
   const { profile } = data;
   // 다음 학년 카드: 레벨 15 완료 + 수학·영어 모의고사 모두 통과
-  const gradeCleared = isGradeCleared(profile.progress) && mockPasses.math && mockPasses.english;
+  const gradeCleared = isGradeCleared(profile.progress) && allSemesterMocksPassed(mockPasses);
   const isEarly = profile.grade <= 1;
 
   return (
@@ -150,6 +151,7 @@ export function HomeScreen({ data, english, isAdmin, loginEmail, wrong, semester
                 dailyMax={english.dailyMax}
                 grade={profile.grade}
                 englishProgress={englishProgress}
+                mockOpen={englishMockOpen}
               />
             )}
           </div>

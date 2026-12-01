@@ -60,7 +60,7 @@ export async function getSupabaseHomeData(): Promise<HomeData> {
   const { data: childDetail, error: childError } = await supabase
     .from("children")
     .select(
-      "id, nickname, grade, grade_year, character_id, total_xp, char_xp, pending_new_character, coins, streak_days, study_progress, practice_mode, practice_bands, next_grade_approved",
+      "id, nickname, grade, grade_year, character_id, total_xp, char_xp, pending_new_character, coins, streak_days, study_progress, practice_mode, practice_bands, next_grade_approved, approved_grade",
     )
     .eq("id", child.id)
     .single();
@@ -106,6 +106,7 @@ export async function getSupabaseHomeData(): Promise<HomeData> {
       bands: toBands(childDetail.practice_bands),
     },
     nextGradeApproved: childDetail.next_grade_approved,
+    approvedGrade: childDetail.approved_grade ?? null,
   };
 
   const level = getLevelInfo(profile.characterXp).level;

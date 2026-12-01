@@ -5,6 +5,7 @@ import { hasChildProfile } from "@/lib/data/child-repository";
 import { getWordProgress } from "@/lib/data/english-semester-repository";
 import { getHomeData } from "@/lib/data/home-repository";
 import { loadWordQuiz } from "@/lib/data/word-quiz-repository";
+import { courseGrade } from "@/lib/game/grade";
 import { semesterAt } from "@/lib/game/semester";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +20,11 @@ export default async function EnglishWordPage() {
     redirect("/");
   }
 
+  // 다음 학년 과정을 열었으면 그 학년의 단어를 풉니다.
+  const course = courseGrade(profile.grade, profile.approvedGrade);
   const semester = semesterAt().semester;
-  const items = await loadWordQuiz(profile.grade, semester);
-  const progress = await getWordProgress(profile.grade);
+  const items = await loadWordQuiz(course, semester);
+  const progress = await getWordProgress(course);
   const percent = progress.target > 0 ? Math.min(100, Math.round((progress.correct / progress.target) * 100)) : 0;
 
   if (items.length === 0) {
@@ -50,10 +53,10 @@ export default async function EnglishWordPage() {
         <p className="text-xs font-bold text-ink-soft">단어 {progress.words}개 × 5번 정답이 목표예요.</p>
       </div>
       <EarlyQuiz
-        title={`${profile.grade}학년 ${semester}학기 영어 단어`}
+        title={`${course}학년 ${semester}학기 영어 단어`}
         subject="english"
         items={items}
-        grade={profile.grade}
+        grade={course}
         exitHref="/"
       />
     </div>

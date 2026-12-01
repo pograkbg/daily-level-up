@@ -65,6 +65,7 @@ export interface PlayerProfile {
   progress: Record<"+" | "-" | "×" | "÷", { level: number; xp: number; ready?: boolean; hold?: boolean }>; // 연산별 학습 레벨 (1~15)
   practice: PracticeSettings; // 풀이 방식
   nextGradeApproved: boolean; // 보호자가 다음 학년을 승인했는지
+  approvedGrade: number | null; // 다음 학년 과정을 연 학년 (승인 당시 학년). 학년 자체는 바뀌지 않습니다.
 }
 
 /** 오늘 미션 회차 현황 */

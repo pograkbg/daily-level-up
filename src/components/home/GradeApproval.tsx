@@ -35,15 +35,15 @@ export function GradeApproval({ approved, gradeName }: GradeApprovalProps) {
       <p className="text-lg font-extrabold text-ink">🎉 {gradeName} 모든 레벨을 완료했어요!</p>
       {approved ? (
         <p className="font-bold text-primary-dark">
-          보호자 승인이 끝났어요. 다음 학년 내용은 준비 중이라, 지금은 {gradeName} 랜덤 연습이 계속돼요.
+          보호자 확인이 끝났어요. 이제 다음 학년 과정의 단원 연습과 단어 맞추기를 풀 수 있어요.
         </p>
       ) : (
         <>
           <p className="text-sm text-ink-soft">
-            보호자가 확인 버튼을 눌러야 다음 학년이 열려요. 그전까지는 {gradeName} 랜덤 연습이 계속돼요.
+            보호자가 확인하면 다음 학년 과정이 열려요. 그전까지는 {gradeName} 과정을 계속 풀어요.
           </p>
           <button type="button" disabled={pending} onClick={approve} className={buttonClassName({ variant: "secondary" })}>
-            ✅ 보호자 확인 · 다음 학년 열기
+            ✅ 보호자 확인 · 다음 학년 과정 열기
           </button>
         </>
       )}

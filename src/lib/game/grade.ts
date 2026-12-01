@@ -31,6 +31,16 @@ export function schoolYear(now: Date = new Date()): number {
   return month >= 3 ? year : year - 1;
 }
 
+/**
+ * 지금 공부하는 과정의 학년.
+ * 보호자가 다음 학년 과정을 열었으면 (승인한 학년 + 1), 아니면 지금 학년입니다.
+ * 3월이 지나 학년이 올라가면 승인 기록보다 학년이 커져서 다시 지금 학년이 됩니다.
+ */
+export function courseGrade(grade: number, approvedGrade: number | null): number {
+  if (approvedGrade !== null && approvedGrade >= grade) return Math.min(MAX_GRADE, grade + 1);
+  return grade;
+}
+
 /** 저장된 학년과 학년도로 지금 학년을 계산합니다. */
 export function currentGrade(storedGrade: number, storedYear: number, now: Date = new Date()): number {
   const elapsed = schoolYear(now) - storedYear;
