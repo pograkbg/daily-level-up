@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { DEFAULT_VOLUME, getBgmVolume, useBgmVolume } from "@/lib/audio-settings";
+import { bgmGainFor } from "@/lib/game/music";
 
 const MUTE_KEY = "dlu-bgm-muted";
 const TARGET_VOLUME = 0.02; // 잔잔한 배경음 기본값 (0~1). 설정 50일 때 이 크기입니다.
@@ -52,7 +53,7 @@ export function BgmPlayer({ src }: { src: string | null }) {
     const startedAt = Date.now();
     const fade = window.setInterval(() => {
       const t = Math.min(1, (Date.now() - startedAt) / FADE_IN_MS);
-      audio.volume = levelFor(getBgmVolume()) * t;
+      audio.volume = levelFor(getBgmVolume()) * bgmGainFor(src) * t;
       if (t >= 1) window.clearInterval(fade);
     }, 100);
 
@@ -72,8 +73,8 @@ export function BgmPlayer({ src }: { src: string | null }) {
   // 음량 슬라이더를 움직이면 지금 재생 중인 소리에도 바로 반영합니다.
   useEffect(() => {
     const audio = audioRef.current;
-    if (audio && audio.volume > 0) audio.volume = levelFor(bgmVolume);
-  }, [bgmVolume]);
+    if (audio && audio.volume > 0) audio.volume = levelFor(bgmVolume) * bgmGainFor(src);
+  }, [bgmVolume, src]);
 
   useEffect(() => {
     const audio = audioRef.current;
