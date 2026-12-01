@@ -27,6 +27,9 @@ interface SpeakQuizProps {
 
 const MAX_TRIES = 3;
 
+/** 정답일 때 돌아가며 보여 주는 칭찬 */
+const PRAISE = ["🎉 잘했어요!", "🌟 Excellent!", "👏 Good job!", "🎯 Great!", "💪 Nice!", "🌈 Perfect!"];
+
 interface RecognitionResultLike {
   results: ArrayLike<ArrayLike<{ transcript: string }>>;
 }
@@ -73,9 +76,13 @@ export function SpeakQuiz({ title, items, exitHref, showSpelling }: SpeakQuizPro
   useEffect(() => {
     if (!current || !showSpelling) return;
     let cancelled = false;
-    getPronunciationAction(current.word).then((result) => {
-      if (!cancelled && result.ok && result.data.ipa) {
-        setIpaState({ word: current.word, ipa: result.data.ipa });
+    // 하이픈이나 띄어쓰기가 있는 단어(예: thirty-seven)는 사전에 없을 수 있어서, 낱말마다 찾아 이어 붙입니다.
+    const pieces = current.word.split(/[\s-]+/).filter(Boolean);
+    Promise.all(pieces.map((piece) => getPronunciationAction(piece))).then((results) => {
+      if (cancelled) return;
+      const ipas = results.map((r) => (r.ok && r.data.ipa ? r.data.ipa.replace(/^\/|\/$/g, "") : null));
+      if (ipas.every((ipa): ipa is string => ipa !== null)) {
+        setIpaState({ word: current.word, ipa: ipas.join(" ") });
       }
     });
     return () => {
@@ -223,7 +230,7 @@ export function SpeakQuiz({ title, items, exitHref, showSpelling }: SpeakQuizPro
         )}
 
         {status === "correct" && (
-          <p className="text-xl font-extrabold text-ink">🎉 잘했어요! {current.word}</p>
+          <p className="text-xl font-extrabold text-ink">{PRAISE[index % PRAISE.length]}</p>
         )}
         {status === "failed" && (
           <p className="text-xl font-extrabold text-ink">괜찮아요. 정답은 &quot;{current.word}&quot; 이에요.</p>
