@@ -6,6 +6,7 @@ import { InsectGlyph } from "@/components/ui/InsectGlyph";
 import { hasChildProfile } from "@/lib/data/child-repository";
 import { getHomeData } from "@/lib/data/home-repository";
 import { INSECTS, type InsectId } from "@/lib/game/insects";
+import { INSECT_STAGE_LABEL, insectStageOf } from "@/lib/game/insect";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export default async function ForestPage() {
         <div className="flex flex-col gap-1">
           <h1 className="text-3xl font-extrabold text-ink">🌳 배움의 숲</h1>
           <p className="text-base font-bold text-ink-soft">
-            {profile.nickname}의 숲 · 키운 친구 {profile.collection.length}명 / 전체 {INSECTS.length}명
+            {profile.nickname}의 숲 · 클리어한 곤충 {profile.collection.length}마리 / 전체 {INSECTS.length}마리
           </p>
         </div>
         <Link
@@ -42,7 +43,11 @@ export default async function ForestPage() {
           const isCurrent = insect.id === profile.characterId && !profile.pendingNewCharacter;
           const isGrown = grown.has(insect.id);
           const unlocked = isCurrent || isGrown;
-          const status = isCurrent ? "지금 키우는 중" : isGrown ? "성충 졸업" : "아직 만나지 않았어요";
+          const status = isCurrent
+            ? `지금 키우는 중 · ${INSECT_STAGE_LABEL[insectStageOf(profile.insectCorrect)]}`
+            : isGrown
+              ? "클리어 · 도감에 있어요"
+              : "아직 만나지 않았어요";
           const statusClass = isCurrent ? "bg-primary text-white" : isGrown ? "bg-xp/40 text-ink" : "bg-ink/5 text-ink-soft";
 
           return (

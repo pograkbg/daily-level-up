@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { recordEarlyAction } from "@/app/early/actions";
 import { PronounceButton } from "@/components/english/PronounceButton";
 import { buttonClassName } from "@/components/ui/Button";
+import { isSpokenMatch } from "@/lib/game/english-spoken";
 import { playCorrectChime, playWrongTone } from "@/lib/sound";
 
 export interface SpeakItem {
@@ -22,11 +23,6 @@ interface SpeakQuizProps {
 }
 
 const MAX_TRIES = 3;
-
-/** 비교용: 소문자, 영문자·공백·하이픈만 남기고 공백 정리 */
-function normalize(text: string): string {
-  return text.toLowerCase().replace(/[^a-z\s-]/g, "").replace(/\s+/g, " ").trim();
-}
 
 interface RecognitionResultLike {
   results: ArrayLike<ArrayLike<{ transcript: string }>>;
@@ -93,8 +89,7 @@ export function SpeakQuiz({ title, items, exitHref }: SpeakQuizProps) {
       for (let i = 0; i < event.results.length; i += 1) {
         for (let j = 0; j < event.results[i].length; j += 1) said.push(event.results[i][j].transcript);
       }
-      const target = normalize(current.word);
-      const hit = said.some((s) => normalize(s) === target);
+      const hit = said.some((s) => isSpokenMatch(s, current.word));
       setHeard(said[0] ?? null);
       if (hit) {
         setStatus("correct");

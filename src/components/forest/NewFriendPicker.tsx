@@ -30,7 +30,7 @@ export function NewFriendPicker({ collection }: { collection: InsectId[] }) {
   return (
     <Card className="flex flex-col gap-4 border-honey">
       <div className="flex flex-col gap-1">
-        <p className="text-lg font-extrabold text-ink">🎉 성충이 되었어요! 다음 친구를 골라 주세요</p>
+        <p className="text-lg font-extrabold text-ink">🎉 곤충을 클리어했어요! 다음 곤충을 골라 주세요</p>
         <p className="text-sm text-ink-soft">키운 친구는 배움의 숲에 모여요. 새 친구는 아래에서 고를 수 있어요.</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
