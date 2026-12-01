@@ -59,11 +59,11 @@ const STEPS: Step[] = [
   },
   {
     title: "3. 홈 화면 둘러보기",
-    body: "맨 위 줄에서 곤충 단계와 학년 누적, 친구 랭킹을 볼 수 있어요. 가운데 '오늘의 미션'에서 수학과 영어를 고릅니다.",
+    body: "맨 위 줄에서 곤충 단계와 맞춘 개수, 친구 랭킹을 볼 수 있어요. 가운데 '오늘의 미션'에서 수학과 영어를 고릅니다.",
     visual: (
       <Mini>
         <div className="flex flex-wrap gap-2">
-          {["곤충 단계", "학년 누적", "친구 랭킹"].map((chip) => (
+          {["곤충 단계", "맞춘 개수", "친구 랭킹"].map((chip) => (
             <span key={chip} className="rounded-full bg-white px-3 py-1 text-xs font-bold text-ink">
               {chip}
             </span>

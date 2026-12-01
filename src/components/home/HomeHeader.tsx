@@ -55,9 +55,16 @@ export function HomeHeader({ profile, isAdmin = false, loginEmail = null }: Home
         <ResourceChip
           className="h-14 w-full justify-center [@media(max-height:860px)]:h-11"
           icon="⭐"
-          label="학년 누적"
-          value={profile.gradeCorrect.toLocaleString("ko-KR")}
+          label="맞춘 개수"
+          value={`${profile.gradeCorrect.toLocaleString("ko-KR")}개`}
           title="이번 학년에 맞힌 문제 수예요. 학년이 바뀌면 0부터 다시 세요. 친구 랭킹은 이 값으로 비교해요."
+        />
+        <ResourceChip
+          className="h-14 w-full justify-center [@media(max-height:860px)]:h-11"
+          icon="🐞"
+          label="보유 곤충"
+          value={`${profile.collection.length}마리`}
+          title="클리어해서 도감에 모은 곤충 수예요."
         />
         <ResourceChip
           className="h-14 w-full justify-center [@media(max-height:860px)]:h-11"
